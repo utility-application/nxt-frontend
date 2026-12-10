@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { TabBar } from "@/components/tab-bar";
 
 export default function AppLayout({
@@ -8,7 +9,9 @@ export default function AppLayout({
     return (
         <div className="mx-auto min-h-dvh max-w-md pb-32 sm:border-x sm:border-line">
             {children}
-            <TabBar />
+            <Suspense fallback={null}>
+                <TabBar />
+            </Suspense>
         </div>
     );
 }

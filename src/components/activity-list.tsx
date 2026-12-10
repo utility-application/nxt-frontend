@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { dayLabel, naira, timeLabel } from "@/lib/format";
+import { titleFor, wasNeverCharged } from "@/lib/transactions";
 import type { Transaction } from "@/lib/types";
 import { BoltIcon, DataIcon, PhoneIcon, PlusIcon, TvIcon } from "./icons";
 
@@ -15,25 +17,6 @@ const TONES = {
     refund: "bg-refund-bg text-refund",
     danger: "bg-danger-bg text-danger",
 };
-
-const cap = (text: string) => (text ? text[0].toUpperCase() + text.slice(1) : text);
-
-function titleFor(t: Transaction) {
-    const m = t.metadata ?? {};
-    const network = String(m.network ?? "").toUpperCase();
-    switch (t.type) {
-        case "airtime":
-            return network ? `${network} airtime` : "Airtime";
-        case "data":
-            return m.plan_name ? `${network} ${m.plan_name}`.trim() : "Data bundle";
-        case "electricity":
-            return m.disco ? `${cap(String(m.disco))} electricity` : "Electricity";
-        case "cable":
-            return "Cable TV";
-        case "funding":
-            return "Wallet top-up";
-    }
-}
 
 function Note({
     tone,
@@ -65,9 +48,7 @@ function Status({ t }: { t: Transaction }) {
         );
     }
     if (t.status === "failed") {
-        // Our backend only skips the refund when the wallet was never charged.
-        const neverCharged = /insufficient|frozen/i.test(t.status_message);
-        return neverCharged ? (
+        return wasNeverCharged(t) ? (
             <Note tone="danger" label="Failed">
                 {t.status_message}
             </Note>
@@ -89,20 +70,22 @@ export function ActivityList({ items }: { items: Transaction[] }) {
         );
     }
 
-    let lastDay = "";
     return (
         <div>
-            {items.map((t) => {
+            {items.map((t, i) => {
                 const day = dayLabel(t.created_at);
-                const showDay = day !== lastDay;
-                lastDay = day;
+                const showDay = i === 0 || dayLabel(items[i - 1].created_at) !== day;
                 const Icon = ICONS[t.type];
                 const sign = t.type === "funding" ? "+" : t.status === "failed" ? "" : "−";
 
                 return (
                     <div key={t.id}>
                         {showDay && <p className="pb-1 pt-3.5 text-sm text-muted">{day}</p>}
-                        <div className="grid grid-cols-[2.375rem_1fr_auto] items-start gap-3 border-t border-line py-3 first:border-t-0">
+                        <Link
+                            href={`/transactions/${t.id}`}
+                            className={`grid grid-cols-[2.375rem_1fr_auto] items-start gap-3 py-3 ${showDay ? "" : "border-t border-line"
+                                }`}
+                        >
                             <span className="grid size-[2.375rem] place-items-center rounded-[0.625rem] bg-soft text-burgundy">
                                 <Icon />
                             </span>
@@ -121,7 +104,7 @@ export function ActivityList({ items }: { items: Transaction[] }) {
                                 {sign}
                                 {naira(t.amount)}
                             </p>
-                        </div>
+                        </Link>
                     </div>
                 );
             })}
