@@ -38,3 +38,17 @@ export function timeLabel(iso: string) {
         .format(new Date(iso))
         .toLowerCase();
 }
+
+export function dateTimeLabel(iso: string) {
+    return new Intl.DateTimeFormat("en-NG", {
+        timeZone: TZ,
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+    })
+        .format(new Date(iso))
+        .replace(/AM|PM/, (m) => m.toLowerCase());
+}

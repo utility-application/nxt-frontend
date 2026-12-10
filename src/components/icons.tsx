@@ -86,3 +86,30 @@ export const LogoutIcon = (p: IconProps) => (
         <path d="m16 17 5-5-5-5M21 12H9" />
     </Svg>
 );
+
+export const CheckIcon = (p: IconProps) => (
+    <Svg {...p}>
+        <path d="M5 12.5 10 17.5 19 7" />
+    </Svg>
+);
+export const CrossIcon = (p: IconProps) => (
+    <Svg {...p}>
+        <path d="M6 6l12 12M18 6 6 18" />
+    </Svg>
+);
+export const UndoIcon = (p: IconProps) => (
+    <Svg {...p}>
+        <path d="M9 14 4 9l5-5" />
+        <path d="M4 9h10a6 6 0 0 1 0 12h-3" />
+    </Svg>
+);
+export const ChevronIcon = (p: IconProps) => (
+    <Svg {...p}>
+        <path d="m9 6 6 6-6 6" />
+    </Svg>
+);
+export const ChevronLeftIcon = (p: IconProps) => (
+    <Svg {...p}>
+        <path d="m15 6-6 6 6 6" />
+    </Svg>
+);
