@@ -1,0 +1,115 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --canvas: #fff5e1;
+  --surface: #fffdf8;
+  --soft: #f3dfd2;
+  --line: #ead9b8;
+  --fg: #2a1a1d;
+  --muted: #6f5a5c;
+  --brand: #800020;
+  --brand-strong: #5c0017;
+  --brand-deep: #1f0a0e;
+  --on-brand: #fff5e1;
+  --accent: #800020;
+  --ok: #1b7447;
+  --ok-soft: #dcefdc;
+  --wait: #7d5300;
+  --wait-soft: #f7e4b4;
+  --refund: #245a8a;
+  --refund-soft: #dde9f4;
+  --danger: #a2382f;
+  --danger-soft: #fbe6e3;
+  --shadow-tint: 42 26 29;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: #140b0d;
+  --surface: #1f1315;
+  --soft: #34191f;
+  --line: #3b2a2d;
+  --fg: #f6ebe4;
+  --muted: #b9a5a3;
+  --brand: #8f1631;
+  --brand-strong: #a8213f;
+  --brand-deep: #0d0506;
+  --on-brand: #fff5e1;
+  --accent: #f2a5b4;
+  --ok: #7dd3a0;
+  --ok-soft: #123020;
+  --wait: #f0c36a;
+  --wait-soft: #3a2c0c;
+  --refund: #94c3ef;
+  --refund-soft: #13263a;
+  --danger: #f3a097;
+  --danger-soft: #3d1815;
+  --shadow-tint: 0 0 0;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-deep: var(--brand-deep);
+  --color-on-brand: var(--on-brand);
+  --color-accent: var(--accent);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-wait: var(--wait);
+  --color-wait-soft: var(--wait-soft);
+  --color-refund: var(--refund);
+  --color-refund-soft: var(--refund-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-card: 0 12px 40px rgb(var(--shadow-tint) / 0.1);
+  --shadow-float: 0 8px 28px rgb(var(--shadow-tint) / 0.16);
+}
+
+@theme {
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.4;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.45;
+  --text-body: 1rem;
+  --text-body--line-height: 1.55;
+  --text-lead: 1.125rem;
+  --text-lead--line-height: 1.4;
+  --text-title: 1.625rem;
+  --text-title--line-height: 1.2;
+  --text-title--letter-spacing: -0.02em;
+  --text-figure: 2.5rem;
+  --text-figure--line-height: 1.1;
+  --text-figure--letter-spacing: -0.03em;
+  --text-display: 3rem;
+  --text-display--line-height: 1.1;
+  --text-display--letter-spacing: -0.03em;
+
+  --radius-control: 0.75rem;
+  --radius-card: 1rem;
+  --radius-sheet: 2rem;
+
+  --container-app: 28rem;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas font-sans text-body text-fg antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+}

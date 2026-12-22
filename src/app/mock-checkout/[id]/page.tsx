@@ -1,54 +1,49 @@
-import type { Metadata } from "next";
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { MockCheckout } from "@/components/mock-checkout";
+import type { Metadata } from "next";
 import { authed } from "@/lib/data";
 import { mockCheckoutEnabled } from "@/lib/mock-checkout";
 import type { Funding } from "@/lib/types";
+import LoadError from "@/components/LoadError";
+import MockCheckout from "@/components/MockCheckout";
+import Card from "@/components/ui/Card";
+import Skeleton from "@/components/ui/Skeleton";
 
 export const metadata: Metadata = { title: "Test checkout" };
 
-async function CheckoutContent({ params }: { params: Promise<{ id: string }> }) {
-    if (!mockCheckoutEnabled()) notFound();
+type Params = { params: Promise<{ id: string }> };
 
-    const { id } = await params;
-    const res = await authed<Funding>(`/api/v1/funding/${encodeURIComponent(id)}/`);
-    if (res.status === 404) notFound();
-    if (!res.ok) {
-        return (
-            <p className="rounded-2xl border border-line bg-surface p-5 text-muted">
-                We couldn’t load this payment.
-            </p>
-        );
-    }
+async function Content({ params }: Params) {
+  if (!mockCheckoutEnabled()) notFound();
 
-    if (res.data.status !== "pending") {
-        return (
-            <div className="rounded-2xl border border-line bg-surface p-6">
-                <p className="font-semibold">This payment is already finished.</p>
-                <Link
-                    href={`/add-money/${encodeURIComponent(res.data.id)}`}
-                    className="mt-4 inline-block font-semibold text-burgundy underline"
-                >
-                    See the result
-                </Link>
-            </div>
-        );
-    }
-    return <MockCheckout id={res.data.id} amount={res.data.amount} />;
+  const { id } = await params;
+  const res = await authed<Funding>(`/api/v1/funding/${encodeURIComponent(id)}/`);
+  if (res.status === 404) notFound();
+  if (!res.ok) return <LoadError>We couldn’t load this payment.</LoadError>;
+
+  if (res.data.status !== "pending") {
+    return (
+      <Card as="div" className="p-6">
+        <p className="font-semibold">This payment is already finished.</p>
+        <Link
+          href={`/add-money/${encodeURIComponent(res.data.id)}`}
+          className="mt-4 inline-block font-semibold text-accent underline"
+        >
+          See the result
+        </Link>
+      </Card>
+    );
+  }
+  return <MockCheckout id={res.data.id} amount={res.data.amount} />;
 }
 
-export default function MockCheckoutPage({
-    params,
-}: {
-    params: Promise<{ id: string }>;
-}) {
-    return (
-        <main className="mx-auto min-h-dvh max-w-md px-4 py-10">
-            <Suspense fallback={<div className="h-72 animate-pulse rounded-2xl bg-soft/60" />}>
-                <CheckoutContent params={params} />
-            </Suspense>
-        </main>
-    );
+export default function MockCheckoutPage({ params }: Params) {
+  return (
+    <main id="main" className="mx-auto min-h-dvh max-w-app px-4 py-10">
+      <Suspense fallback={<Skeleton className="h-72" />}>
+        <Content params={params} />
+      </Suspense>
+    </main>
+  );
 }
