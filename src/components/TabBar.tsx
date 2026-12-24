@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Clock, House, LayoutGrid } from "lucide-react";
+import { Clock, House, LayoutGrid, UserRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const TABS = [
   { href: "/", label: "Home", Icon: House },
   { href: "/bills", label: "Bills", Icon: LayoutGrid },
   { href: "/activity", label: "Activity", Icon: Clock },
+  { href: "/profile", label: "Profile", Icon: UserRound },
 ];
 
 export default function TabBar() {

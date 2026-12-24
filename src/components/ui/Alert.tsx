@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 const tones = {
   danger: "bg-danger-soft text-danger",
   wait: "bg-wait-soft text-wait",
+  ok: "bg-ok-soft text-ok",
 };
 
 type Props = { tone?: keyof typeof tones; children: React.ReactNode; className?: string };

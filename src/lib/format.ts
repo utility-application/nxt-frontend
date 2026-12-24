@@ -51,3 +51,7 @@ export function dateTimeLabel(iso: string) {
     .format(new Date(iso))
     .replace(/AM|PM/, m => m.toLowerCase());
 }
+
+export function monthYearLabel(iso: string) {
+  return new Intl.DateTimeFormat("en-NG", { month: "long", year: "numeric", timeZone: TZ }).format(new Date(iso));
+}

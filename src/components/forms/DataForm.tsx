@@ -46,8 +46,8 @@ export default function DataForm({ plans, balance }: { plans: DataPlan[]; balanc
     setPlanId("");
   }
 
-  function confirm() {
-    flow.run(() => buyData({ planId, phone, key: flow.key }));
+  function confirm(pin: string) {
+    flow.run(() => buyData({ planId, phone, key: flow.key, pin }));
   }
 
   return (
@@ -95,6 +95,8 @@ export default function DataForm({ plans, balance }: { plans: DataPlan[]; balanc
           title="Check your details"
           amount={price}
           pending={flow.pending}
+          pinError={flow.pinError}
+          onPinClose={flow.clearPinError}
           onConfirm={confirm}
           onBack={() => flow.goTo("form")}
           rows={[

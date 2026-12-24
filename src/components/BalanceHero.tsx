@@ -24,14 +24,18 @@ export default function BalanceHero({ whole, cents, firstName, initials }: Props
             <LogOut aria-hidden className="size-5" />
           </button>
         </form>
-        <p className="flex items-center gap-2 rounded-full bg-on-brand/15 py-1 pr-4 pl-1 font-semibold">
+        <Link
+          href="/profile"
+          aria-label={`${firstName}, open your profile`}
+          className="flex items-center gap-2 rounded-full bg-on-brand/15 py-1 pr-4 pl-1 font-semibold transition hover:bg-on-brand/25"
+        >
           {initials && (
             <span aria-hidden className="grid size-8 place-items-center rounded-full bg-on-brand/20 text-small">
               {initials}
             </span>
           )}
           {firstName}
-        </p>
+        </Link>
         <ThemeToggle className="bg-on-brand/15 hover:bg-on-brand/25" />
       </div>
 

@@ -30,8 +30,8 @@ export default function AirtimeForm({ balance }: { balance: number }) {
   const tooMuch = !invalidAmount && kobo > balance;
   const canContinue = phoneOk && !invalidAmount && !tooMuch;
 
-  function confirm() {
-    flow.run(() => buyAirtime({ network, phone, amount: value, key: flow.key }));
+  function confirm(pin: string) {
+    flow.run(() => buyAirtime({ network, phone, amount: value, key: flow.key, pin }));
   }
 
   return (
@@ -82,6 +82,8 @@ export default function AirtimeForm({ balance }: { balance: number }) {
           title="Check your details"
           amount={kobo}
           pending={flow.pending}
+          pinError={flow.pinError}
+          onPinClose={flow.clearPinError}
           onConfirm={confirm}
           onBack={() => flow.goTo("form")}
           rows={[

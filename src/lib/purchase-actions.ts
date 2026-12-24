@@ -12,8 +12,25 @@ const NETWORK_IDS: string[] = NETWORKS.map(n => n.id);
 const METER_TYPE_IDS: string[] = METER_TYPES.map(m => m.id);
 const CABLE_PROVIDER_IDS: string[] = CABLE_PROVIDERS.map(c => c.id);
 
-export type PurchaseResult = { error: string } | undefined;
-export type CablePurchaseResult = { error: string; priceChanged?: boolean } | undefined;
+export type PinProblem = "pin_invalid" | "pin_locked" | "pin_not_set";
+export type PurchaseResult = { error: string; pin?: PinProblem } | undefined;
+export type CablePurchaseResult = { error: string; pin?: PinProblem; priceChanged?: boolean } | undefined;
+
+const PIN_PROBLEMS: PinProblem[] = ["pin_invalid", "pin_locked", "pin_not_set"];
+const PIN_FORMAT = /^\d{4}$/;
+const BAD_PIN_FORMAT = { error: "Enter your 4-digit PIN.", pin: "pin_invalid" } as const;
+
+function pinProblem(res: ApiResult<unknown>): PurchaseResult {
+  if (res.status !== 403) return undefined;
+  const data = res.data as { code?: string; detail?: string; attempts_left?: number } | null;
+  const code = PIN_PROBLEMS.find(problem => problem === data?.code);
+  if (!code) return undefined;
+  if (code === "pin_invalid" && typeof data?.attempts_left === "number") {
+    const left = data.attempts_left;
+    return { error: `Wrong PIN. You have ${left} ${left === 1 ? "try" : "tries"} left.`, pin: code };
+  }
+  return { error: data?.detail || "Check your PIN and try again.", pin: code };
+}
 export type VerifyResult = { error: string } | { customerName: string; address: string };
 export type CardResult =
   | { error: string }
@@ -30,6 +47,8 @@ function isTransaction(data: unknown): data is Transaction {
 }
 
 function finish(res: ApiResult<unknown>): PurchaseResult {
+  const pin = pinProblem(res);
+  if (pin) return pin;
   const data = res.data;
 
   if (isTransaction(data)) {
@@ -57,6 +76,7 @@ export async function buyAirtime(input: {
   phone: string;
   amount: number;
   key: string;
+  pin: string;
 }): Promise<PurchaseResult> {
   const phone = String(input.phone ?? "").trim();
   const amount = Number(input.amount);
@@ -70,15 +90,21 @@ export async function buyAirtime(input: {
   if (!key || key.length > 100) {
     return { error: "Something went wrong. Please try again." };
   }
+  if (!PIN_FORMAT.test(String(input.pin ?? ""))) return BAD_PIN_FORMAT;
 
   const res = await authed<unknown>("/api/v1/airtime/purchase/", {
-    body: { network: input.network, phone_number: phone, amount: amount * 100 },
+    body: { network: input.network, phone_number: phone, amount: amount * 100, pin: input.pin },
     headers: { "Idempotency-Key": key },
   });
   return finish(res);
 }
 
-export async function buyData(input: { planId: string; phone: string; key: string }): Promise<PurchaseResult> {
+export async function buyData(input: {
+  planId: string;
+  phone: string;
+  key: string;
+  pin: string;
+}): Promise<PurchaseResult> {
   const planId = String(input.planId ?? "").trim();
   const phone = String(input.phone ?? "").trim();
   const key = String(input.key ?? "");
@@ -88,9 +114,10 @@ export async function buyData(input: { planId: string; phone: string; key: strin
   if (!key || key.length > 100) {
     return { error: "Something went wrong. Please try again." };
   }
+  if (!PIN_FORMAT.test(String(input.pin ?? ""))) return BAD_PIN_FORMAT;
 
   const res = await authed<unknown>("/api/v1/data/purchase/", {
-    body: { plan_id: planId, phone_number: phone },
+    body: { plan_id: planId, phone_number: phone, pin: input.pin },
     headers: { "Idempotency-Key": key },
   });
 
@@ -148,6 +175,7 @@ export async function buyElectricity(input: {
   meterType: string;
   amount: number;
   key: string;
+  pin: string;
 }): Promise<PurchaseResult> {
   const disco = String(input.disco ?? "").trim();
   const meterNumber = String(input.meterNumber ?? "").replace(/[\s-]/g, "");
@@ -166,6 +194,7 @@ export async function buyElectricity(input: {
   if (!key || key.length > 100) {
     return { error: "Something went wrong. Please try again." };
   }
+  if (!PIN_FORMAT.test(String(input.pin ?? ""))) return BAD_PIN_FORMAT;
 
   const res = await authed<unknown>("/api/v1/electricity/purchase/", {
     body: {
@@ -173,6 +202,7 @@ export async function buyElectricity(input: {
       meter_number: meterNumber,
       meter_type: meterType,
       amount: amount * 100,
+      pin: input.pin,
     },
     headers: { "Idempotency-Key": key },
   });
@@ -227,6 +257,7 @@ export async function buyCable(input: {
   planId: string;
   expectedAmount: number;
   key: string;
+  pin: string;
 }): Promise<CablePurchaseResult> {
   const provider = String(input.provider ?? "");
   const smartcard = String(input.smartcard ?? "").replace(/[\s-]/g, "");
@@ -249,6 +280,7 @@ export async function buyCable(input: {
   if (!key || key.length > 100) {
     return { error: "Something went wrong. Please try again." };
   }
+  if (!PIN_FORMAT.test(String(input.pin ?? ""))) return BAD_PIN_FORMAT;
 
   const res = await authed<unknown>("/api/v1/cable/purchase/", {
     body: {
@@ -257,9 +289,13 @@ export async function buyCable(input: {
       action,
       plan_id: action === "change" ? planId : "",
       expected_amount: expected,
+      pin: input.pin,
     },
     headers: { "Idempotency-Key": key },
   });
+
+  const pin = pinProblem(res);
+  if (pin) return pin;
 
   const data = res.data as { code?: string; amount?: number } | null;
   if (res.status === 409 && data?.code === "price_changed") {

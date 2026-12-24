@@ -1,10 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import Link from "next/link";
 import { login, register } from "@/lib/auth-actions";
 import type { FormState } from "@/lib/backend";
 import Brand from "@/components/Brand";
+import PasswordField from "@/components/forms/PasswordField";
 import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
 import { TextField } from "@/components/ui/Field";
@@ -27,31 +28,6 @@ const COPY = {
     switchLink: { href: "/login", label: "Sign in" },
   },
 };
-
-function PasswordField({ autoComplete, error }: { autoComplete: string; error?: string }) {
-  const [show, setShow] = useState(false);
-  return (
-    <TextField
-      label="Password"
-      name="password"
-      type={show ? "text" : "password"}
-      autoComplete={autoComplete}
-      required
-      error={error}
-      containerClassName="mb-5"
-      end={
-        <button
-          type="button"
-          onClick={() => setShow(!show)}
-          aria-pressed={show}
-          className="rounded-full px-1 text-small font-semibold text-accent"
-        >
-          {show ? "Hide" : "Show"}
-        </button>
-      }
-    />
-  );
-}
 
 export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   const isRegister = mode === "register";

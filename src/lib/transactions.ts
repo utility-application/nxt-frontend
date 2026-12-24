@@ -29,3 +29,18 @@ export function isProcessing(t: Transaction) {
 export function wasNeverCharged(t: Transaction) {
   return /insufficient|frozen|interrupted/i.test(t.status_message);
 }
+
+export type Outcome = "success" | "processing" | "failed" | "refunded";
+
+export const OUTCOME_LABELS: Record<Outcome, string> = {
+  success: "Successful",
+  processing: "Processing",
+  failed: "Failed",
+  refunded: "Refunded",
+};
+
+export function outcomeOf(t: Transaction): Outcome {
+  if (t.status === "success") return "success";
+  if (isProcessing(t)) return "processing";
+  return wasNeverCharged(t) ? "failed" : "refunded";
+}

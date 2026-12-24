@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronRight, LockKeyhole } from "lucide-react";
 import { authed } from "@/lib/data";
 import { splitNaira } from "@/lib/format";
 import type { Me, Page, Transaction, Wallet } from "@/lib/types";
@@ -40,6 +41,20 @@ export default async function HomeContent() {
         firstName={me.ok ? me.data.first_name : "there"}
         initials={me.ok ? initialsFor(me.data) : ""}
       />
+
+      {me.ok && me.data.has_pin === false && (
+        <Link
+          href="/profile/pin"
+          className="mx-4 mt-4 flex items-center gap-3 rounded-card border border-accent/40 bg-soft px-4 py-3.5 transition hover:border-accent"
+        >
+          <LockKeyhole aria-hidden className="size-5 shrink-0 text-accent" />
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Set your transaction PIN</span>
+            <span className="block text-small text-muted">You’ll need it to pay for airtime, data and bills.</span>
+          </span>
+          <ChevronRight aria-hidden className="size-5 shrink-0 text-muted" />
+        </Link>
+      )}
 
       <Card className="mx-4 mt-4">
         <div className="mb-1 flex items-center justify-between">

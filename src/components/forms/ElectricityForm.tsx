@@ -45,8 +45,8 @@ export default function ElectricityForm({ discos, balance }: { discos: Disco[]; 
     );
   }
 
-  function confirm() {
-    flow.run(() => buyElectricity({ disco, meterNumber: meter, meterType, amount: value, key: flow.key }));
+  function confirm(pin: string) {
+    flow.run(() => buyElectricity({ disco, meterNumber: meter, meterType, amount: value, key: flow.key, pin }));
   }
 
   return (
@@ -110,6 +110,8 @@ export default function ElectricityForm({ discos, balance }: { discos: Disco[]; 
           title="Is this the right meter?"
           amount={kobo}
           pending={flow.pending}
+          pinError={flow.pinError}
+          onPinClose={flow.clearPinError}
           onConfirm={confirm}
           onBack={() => flow.goTo("form")}
           backLabel="Not my meter? Edit details"

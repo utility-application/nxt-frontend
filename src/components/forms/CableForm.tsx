@@ -58,9 +58,9 @@ export default function CableForm({ plans, balance }: { plans: CablePlan[]; bala
     );
   }
 
-  function confirm() {
+  function confirm(pin: string) {
     flow.run(
-      () => buyCable({ provider, smartcard: card, action, planId, expectedAmount: amount, key: flow.key }),
+      () => buyCable({ provider, smartcard: card, action, planId, expectedAmount: amount, key: flow.key, pin }),
       result => {
         if (result && "priceChanged" in result && result.priceChanged) flow.goTo("card", { keepError: true });
       },
@@ -148,6 +148,8 @@ export default function CableForm({ plans, balance }: { plans: CablePlan[]; bala
           title="Check your details"
           amount={amount}
           pending={flow.pending}
+          pinError={flow.pinError}
+          onPinClose={flow.clearPinError}
           onConfirm={confirm}
           onBack={() => flow.goTo("choose")}
           backLabel="Go back"

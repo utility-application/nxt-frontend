@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { TRANSACTION_ICONS, TRANSACTION_TYPE_LABELS } from "@/content/services";
 import { dateTimeLabel, naira } from "@/lib/format";
-import { isProcessing, titleFor, wasNeverCharged } from "@/lib/transactions";
+import { OUTCOME_LABELS, type Outcome, isProcessing, outcomeOf, titleFor } from "@/lib/transactions";
 import type { Transaction } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import AutoRefresh from "@/components/AutoRefresh";
@@ -12,20 +12,14 @@ import RingPattern from "@/components/RingPattern";
 import ShareReceipt from "@/components/ShareReceipt";
 import { buttonStyles } from "@/components/ui/Button";
 
-const STATUS = {
-  success: { label: "Successful", tone: "text-ok", dot: "bg-ok" },
-  processing: { label: "Processing", tone: "text-wait", dot: "bg-wait" },
-  failed: { label: "Failed", tone: "text-danger", dot: "bg-danger" },
-  refunded: { label: "Refunded", tone: "text-refund", dot: "bg-refund" },
+const STATUS: Record<Outcome, { tone: string; dot: string }> = {
+  success: { tone: "text-ok", dot: "bg-ok" },
+  processing: { tone: "text-wait", dot: "bg-wait" },
+  failed: { tone: "text-danger", dot: "bg-danger" },
+  refunded: { tone: "text-refund", dot: "bg-refund" },
 };
 
-function outcome(t: Transaction): keyof typeof STATUS {
-  if (t.status === "success") return "success";
-  if (isProcessing(t)) return "processing";
-  return wasNeverCharged(t) ? "failed" : "refunded";
-}
-
-function describe(t: Transaction, state: keyof typeof STATUS) {
+function describe(t: Transaction, state: Outcome) {
   if (state === "success") {
     return t.type === "funding"
       ? "Money added to your Gbam wallet."
@@ -53,7 +47,7 @@ function Field({ label, children, wide = false }: { label: string; children: Rea
 }
 
 export default function Receipt({ t }: { t: Transaction }) {
-  const state = outcome(t);
+  const state = outcomeOf(t);
   const status = STATUS[state];
   const Icon = TRANSACTION_ICONS[t.type];
   const meta = t.metadata ?? {};
@@ -113,7 +107,7 @@ export default function Receipt({ t }: { t: Transaction }) {
             <Field label="Status">
               <span className={cn("inline-flex items-center gap-1.5", status.tone)}>
                 <span aria-hidden className={cn("size-2 rounded-full", status.dot)} />
-                {status.label}
+                {OUTCOME_LABELS[state]}
               </span>
             </Field>
           </dl>

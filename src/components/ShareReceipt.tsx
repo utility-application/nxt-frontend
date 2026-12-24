@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { FileText, Image as ImageIcon, LoaderCircle, Share2 } from "lucide-react";
+import { shareFile } from "@/lib/share-file";
 import Button from "@/components/ui/Button";
 
 type Format = "pdf" | "image";
@@ -29,27 +30,6 @@ async function toPdf(dataUrl: string, node: HTMLElement) {
   return pdf.output("blob");
 }
 
-function download(file: File) {
-  const url = URL.createObjectURL(file);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = file.name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-async function deliver(file: File, title: string) {
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title });
-      return;
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return;
-    }
-  }
-  download(file);
-}
-
 export default function ShareReceipt({ targetId, fileName, title }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [busy, setBusy] = useState<Format | null>(null);
@@ -75,7 +55,7 @@ export default function ShareReceipt({ targetId, fileName, title }: Props) {
         format === "image"
           ? new File([await (await fetch(dataUrl)).blob()], `${fileName}.png`, { type: "image/png" })
           : new File([await toPdf(dataUrl, node)], `${fileName}.pdf`, { type: "application/pdf" });
-      await deliver(file, title);
+      await shareFile(file, title);
       dialog.current?.close();
     } catch {
       setError("We couldn’t create the receipt. Please try again.");

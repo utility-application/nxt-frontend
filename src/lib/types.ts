@@ -18,6 +18,9 @@ export type Me = {
   email: string;
   first_name: string;
   last_name: string;
+  phone_number: string;
+  created_at: string;
+  has_pin?: boolean;
 };
 
 export type Transaction = {
