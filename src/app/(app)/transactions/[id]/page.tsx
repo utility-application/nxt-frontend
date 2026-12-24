@@ -22,7 +22,14 @@ async function Content({ params }: Params) {
 
 export default function ReceiptPage({ params }: Params) {
   return (
-    <Suspense fallback={<Skeleton className="h-80 rounded-t-none rounded-b-sheet bg-brand/90" />}>
+    <Suspense
+      fallback={
+        <div className="px-4 pt-4">
+          <Skeleton className="mx-auto mb-4 h-7 w-48" />
+          <Skeleton className="h-[34rem]" />
+        </div>
+      }
+    >
       <Content params={params} />
     </Suspense>
   );

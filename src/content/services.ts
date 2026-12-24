@@ -65,3 +65,11 @@ export const ACTIVITY_FILTERS = [
 ] as const satisfies readonly Option[];
 
 export type ActivityFilter = (typeof ACTIVITY_FILTERS)[number]["id"];
+
+export const TRANSACTION_TYPE_LABELS: Record<Transaction["type"], string> = {
+  airtime: "Airtime",
+  data: "Data bundle",
+  electricity: "Electricity",
+  cable: "Cable TV",
+  funding: "Wallet top-up",
+};

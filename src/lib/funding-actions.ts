@@ -29,6 +29,10 @@ export async function startFunding(input: { amount: number }): Promise<StartResu
   const url = res.data.checkout_url;
   if (!url) return { error: "We couldn’t start the payment. Please try again." };
 
-  const target = new URL(url);
-  redirect(target.hostname === "localhost" ? target.pathname : url);
+  const target = URL.canParse(url) ? new URL(url) : null;
+  if (target?.hostname === "localhost") redirect(target.pathname);
+  if (target?.protocol !== "https:" || target.hostname !== "checkout.paystack.com") {
+    return { error: "We couldn’t start the payment. Please try again." };
+  }
+  redirect(url);
 }

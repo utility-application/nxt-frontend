@@ -113,3 +113,12 @@
     @apply outline-2 outline-offset-2 outline-accent;
   }
 }
+
+@utility receipt-edge {
+  --tooth: 1rem;
+  mask: conic-gradient(from -45deg at bottom, transparent, black 1deg 89deg, transparent 90deg) 50% / var(--tooth) 100%;
+}
+
+@utility receipt-shadow {
+  filter: drop-shadow(0 10px 24px rgb(var(--shadow-tint) / 0.12));
+}
