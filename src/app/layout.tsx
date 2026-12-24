@@ -9,6 +9,9 @@ const figtree = Figtree({ subsets: ["latin"], display: "swap", variable: "--font
 export const metadata: Metadata = {
   title: { default: site.name, template: `%s | ${site.name}` },
   description: site.description,
+  applicationName: site.name,
+  openGraph: { title: site.name, description: site.description, siteName: site.name, type: "website" },
+  twitter: { card: "summary_large_image", title: site.name, description: site.description },
 };
 
 export const viewport: Viewport = {

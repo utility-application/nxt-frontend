@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { naira } from "@/lib/format";
 import { completeMockPayment } from "@/lib/mock-payments";
+import Brand from "@/components/Brand";
 import Alert from "@/components/ui/Alert";
 import Button from "@/components/ui/Button";
 
@@ -26,7 +27,8 @@ export default function MockCheckout({ id, amount }: { id: string; amount: numbe
         Test mode. This page stands in for the payment provider, and no real money moves.
       </Alert>
 
-      <h1 className="text-title font-bold">Pay Gbam</h1>
+      <Brand size="md" />
+      <h1 className="mt-4 text-title font-bold">Pay Gbam</h1>
       <p className="mt-3 text-figure font-bold tabular-nums">{naira(amount)}</p>
 
       {error && <Alert className="mt-4">{error}</Alert>}

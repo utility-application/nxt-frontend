@@ -85,7 +85,7 @@ export default function Receipt({ t }: { t: Transaction }) {
             <span className="grid size-14 place-items-center rounded-full border border-line bg-soft text-accent">
               <Icon aria-hidden className="size-6" />
             </span>
-            <Brand />
+            <Brand size="md" />
           </div>
 
           <p className="mt-6 text-small text-muted">{isFunding ? "You added" : "You paid"}</p>

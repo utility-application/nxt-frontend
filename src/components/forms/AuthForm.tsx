@@ -61,7 +61,7 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   return (
     <div className="w-full max-w-md rounded-3xl border border-line bg-surface p-7 shadow-card">
-      <Brand />
+      <Brand size="lg" className="-ml-1" />
       <h1 className="mt-7 mb-1.5 text-title font-bold">{copy.title}</h1>
       <p className="mb-6 text-muted">{copy.lead}</p>
 

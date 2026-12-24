@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, LogOut } from "lucide-react";
 import { logout } from "@/lib/auth-actions";
+import Brand from "@/components/Brand";
 import RingPattern from "@/components/RingPattern";
 import ThemeToggle from "@/components/ThemeToggle";
 import { buttonStyles } from "@/components/ui/Button";
@@ -18,24 +19,28 @@ export default function BalanceHero({ whole, cents, firstName, initials }: Props
   return (
     <header className="relative isolate overflow-hidden rounded-b-sheet bg-brand px-5 pt-[calc(1.25rem+env(safe-area-inset-top))] pb-6 text-center text-on-brand">
       <RingPattern className="-z-10 -top-28 -right-32 size-[27rem] text-on-brand/[0.08]" />
-      <div className="flex items-center justify-between">
-        <form action={logout}>
-          <button type="submit" aria-label="Sign out" className={iconButton}>
-            <LogOut aria-hidden className="size-5" />
-          </button>
-        </form>
-        <p className="flex items-center gap-2 rounded-full bg-on-brand/15 py-1 pr-4 pl-1 font-semibold">
-          {initials && (
-            <span aria-hidden className="grid size-8 place-items-center rounded-full bg-on-brand/20 text-small">
-              {initials}
-            </span>
-          )}
-          {firstName}
-        </p>
-        <ThemeToggle className="bg-on-brand/15 hover:bg-on-brand/25" />
+      <div className="flex items-center justify-between gap-3">
+        <Brand size="sm" tone="light" />
+        <div className="flex items-center gap-2">
+          <ThemeToggle className="bg-on-brand/15 hover:bg-on-brand/25" />
+          <form action={logout}>
+            <button type="submit" aria-label="Sign out" className={iconButton}>
+              <LogOut aria-hidden className="size-5" />
+            </button>
+          </form>
+        </div>
       </div>
 
-      <div className="mt-6 flex items-center justify-center gap-2 opacity-90">
+      <p className="mt-5 flex items-center justify-center gap-2 font-semibold">
+        {initials && (
+          <span aria-hidden className="grid size-8 place-items-center rounded-full bg-on-brand/20 text-small">
+            {initials}
+          </span>
+        )}
+        Hi, {firstName}
+      </p>
+
+      <div className="mt-4 flex items-center justify-center gap-2 opacity-90">
         Wallet balance
         <button
           type="button"
