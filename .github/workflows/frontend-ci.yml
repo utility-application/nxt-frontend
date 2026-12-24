@@ -1,0 +1,70 @@
+name: Frontend CI
+
+# Runs on every push and pull request against main.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# If a newer commit lands on the same branch, cancel the older run.
+concurrency:
+  group: frontend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Lint, typecheck, and build
+    runs-on: ubuntu-latest
+
+    env:
+      # Deterministic, offline-safe values. Nothing here is a real secret.
+      NEXT_TELEMETRY_DISABLED: "1"
+      BACKEND_URL: "http://127.0.0.1:8000"
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        # Generates Next.js route types, then runs tsc --noEmit.
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+  deploy:
+    name: Deploy (template)
+    # Only deploy from main, and only after the build passes.
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Trigger deploy hook
+        # Generic placeholder. Set a repository secret named
+        # FRONTEND_DEPLOY_HOOK_URL (e.g. a Vercel/Netlify deploy hook) to enable.
+        # Without the secret the step no-ops, so the workflow stays green.
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.FRONTEND_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK_URL" ]; then
+            echo "FRONTEND_DEPLOY_HOOK_URL is not set; skipping deploy."
+            exit 0
+          fi
+          echo "Triggering deploy hook..."
+          curl -fsS -X POST "$DEPLOY_HOOK_URL"
+          echo "Deploy triggered."
