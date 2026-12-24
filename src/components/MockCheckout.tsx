@@ -27,7 +27,7 @@ export default function MockCheckout({ id, amount }: { id: string; amount: numbe
         Test mode. This page stands in for the payment provider, and no real money moves.
       </Alert>
 
-      <Brand size="md" />
+      <Brand size="sm" />
       <h1 className="mt-4 text-title font-bold">Pay Gbam</h1>
       <p className="mt-3 text-figure font-bold tabular-nums">{naira(amount)}</p>
 

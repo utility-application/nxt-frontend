@@ -3,9 +3,10 @@ import { site } from "@/content/site";
 import { cn } from "@/lib/utils";
 
 const SIZES = {
-  sm: { className: "h-8", width: 72 },
-  md: { className: "h-11", width: 100 },
-  lg: { className: "h-16", width: 144 },
+  sm: { className: "h-6", width: 54 },
+  md: { className: "h-8", width: 72 },
+  lg: { className: "h-10", width: 90 },
+  xl: { className: "h-11", width: 100 },
 } as const;
 
 const LOGO = { width: 860, height: 386 };

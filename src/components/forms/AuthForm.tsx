@@ -60,9 +60,9 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
   const { fields, values } = state;
 
   return (
-    <div className="w-full max-w-md rounded-3xl border border-line bg-surface p-7 shadow-card">
-      <Brand size="lg" className="-ml-1" />
-      <h1 className="mt-7 mb-1.5 text-title font-bold">{copy.title}</h1>
+    <div className="relative w-full max-w-md rounded-3xl border border-line bg-surface p-7 shadow-card">
+      <Brand size="sm" className="absolute top-6 right-6" />
+      <h1 className="mt-10 mb-1.5 text-title font-bold">{copy.title}</h1>
       <p className="mb-6 text-muted">{copy.lead}</p>
 
       <form action={action}>
